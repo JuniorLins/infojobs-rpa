@@ -1,0 +1,38 @@
+# ===================================
+# VARIÁVEIS DE AMBIENTE E SEGREDOS
+# ===================================
+.env
+.env.*
+!.env.example
+application-dev.yml
+
+# ===================================
+# CONFIGURAÇÕES LOCAIS DO SPRING
+# ===================================
+application-local.properties
+application-local.yml
+application-secrets.properties
+
+# ===================================
+# IDE E SO
+# ===================================
+.idea/
+*.iml
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# ===================================
+# BUILD E TEMPORÁRIOS
+# ===================================
+target/
+build/
+out/
+*.jar
+*.war
+
+# ===================================
+# RPA
+# ===================================
+screenshots/

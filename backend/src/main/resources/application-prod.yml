@@ -1,0 +1,26 @@
+# Perfil de PRODUÇÃO (container no Ubuntu).
+# Uso: SPRING_PROFILES_ACTIVE=prod
+#
+# Nenhum segredo tem valor padrão aqui: se faltar variável de ambiente,
+# a aplicação falha no boot com mensagem explícita (fail-fast), em vez de
+# subir com uma chave conhecida.
+spring:
+  jpa:
+    hibernate:
+      # 'update' mantido por compatibilidade com o banco atual.
+      # Próximo passo: migrar para Flyway e trocar por 'validate'.
+      ddl-auto: ${JPA_DDL_AUTO:update}
+
+app:
+  robot:
+    headless: true
+    auto-start-on-boot: false
+  seed:
+    # Em produção o admin deve ser criado uma única vez (SEED_ENABLED=true
+    # na primeira subida) e depois desligado.
+    enabled: ${SEED_ENABLED:false}
+
+logging:
+  level:
+    root: INFO
+    com.rpa.infojobs: INFO

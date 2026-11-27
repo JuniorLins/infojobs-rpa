@@ -1,0 +1,26 @@
+# =============================================================================
+# Use junto com o compose principal para desenvolvimento:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres adminer
+#
+# Expõe o Postgres e o Adminer apenas em 127.0.0.1 (acesso local/túnel SSH).
+# =============================================================================
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  adminer:
+    image: adminer:4
+    container_name: infojobs-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: dracula
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend

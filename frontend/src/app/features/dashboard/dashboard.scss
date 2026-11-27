@@ -1,0 +1,134 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--mat-sys-surface-container-low, #f5f7fb);
+}
+
+.dashboard-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-name {
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+  font-size: 0.9rem;
+  margin-right: 8px;
+}
+
+.loading-container {
+  display: grid;
+  place-items: center;
+  gap: 16px;
+  padding: 64px 0;
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+}
+
+.dashboard-content {
+  display: grid;
+  gap: 24px;
+}
+
+.status-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.status-card mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--mat-sys-primary-container, #dbe4ff);
+  color: var(--mat-sys-on-primary-container, #1b3b8b);
+  flex: 0 0 auto;
+
+  &.running {
+    background: #d7f5dd;
+    color: #14532d;
+  }
+}
+
+.card-info h2 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+}
+
+.metric {
+  margin: 4px 0 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.metric--small {
+  font-size: 1.1rem;
+}
+
+.action-card mat-card-content {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.step {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+}
+
+.executar-btn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+  height: 44px;
+}
+
+.error-message {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fdecea;
+  color: #8a1c1c;
+}
+
+@media (max-width: 600px) {
+  .dashboard-container {
+    padding: 16px;
+  }
+}

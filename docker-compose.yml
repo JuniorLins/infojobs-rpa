@@ -1,0 +1,124 @@
+name: infojobs-rpa
+
+# =============================================================================
+# Stack de produção: PostgreSQL + Selenium (Chrome) + API + Frontend
+#
+#   cp .env.example .env    # preencha os segredos
+#   docker compose up -d --build
+#
+# Acesso: http://SEU_SERVIDOR (porta definida em HTTP_PORT)
+# =============================================================================
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # ----------------------------- Banco -----------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: infojobs-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      TZ: ${TZ:-America/Sao_Paulo}
+      PGTZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Cria o schema no primeiro start (volume vazio). Depois disso o
+      # arquivo é ignorado pelo Postgres.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    # O banco NÃO é publicado no host. Para acessar, use:
+    #   docker compose exec postgres psql -U $POSTGRES_USER -d $POSTGRES_DB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - backend
+    logging: *default-logging
+
+  # --------------------- Selenium (navegador) ----------------------
+  # Chrome roda isolado, com /dev/shm grande. É o que evita o
+  # "session deleted because of page crash" no Docker.
+  selenium:
+    image: selenium/standalone-chromium:latest
+    container_name: infojobs-selenium
+    restart: unless-stopped
+    shm_size: "2gb"
+    environment:
+      SE_NODE_MAX_SESSIONS: "1"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+      SE_START_XVFB: "false"
+      SE_SCREEN_WIDTH: "1920"
+      SE_SCREEN_HEIGHT: "1080"
+      SE_VNC_NO_PASSWORD: "1"
+      TZ: ${TZ:-America/Sao_Paulo}
+    networks:
+      - backend
+    logging: *default-logging
+
+  # ----------------------------- API -------------------------------
+  app:
+    build:
+      context: ./backend
+    image: infojobs-app:1.0.0
+    container_name: infojobs-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SELENIUM_REMOTE_URL: http://selenium:4444/wd/hub
+      ROBOT_SCREENSHOTS_DIR: /app/screenshots
+      ROBOT_TIMEZONE: ${TZ:-America/Sao_Paulo}
+      SEED_ENABLED: ${SEED_ENABLED:-false}
+    volumes:
+      - screenshots:/app/screenshots
+    depends_on:
+      postgres:
+        condition: service_healthy
+      selenium:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    networks:
+      - backend
+    logging: *default-logging
+
+  # --------------------------- Frontend ----------------------------
+  frontend:
+    build:
+      context: ./frontend
+    image: infojobs-frontend:1.0.0
+    container_name: infojobs-frontend
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - backend
+    logging: *default-logging
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  screenshots:

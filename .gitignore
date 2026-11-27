@@ -1,37 +1,32 @@
-# ===================================
-# VARIÁVEIS DE AMBIENTE E SEGREDOS
-# ===================================
+# Segredos
 .env
 .env.*
 !.env.example
 
-# ===================================
-# CONFIGURAÇÕES LOCAIS DO SPRING
-# ===================================
-application-local.properties
-application-local.yml
-application-prod.properties
-application-prod.yml
-application-secrets.properties
+# Java / Maven
+target/
+*.class
+*.jar.original
+.mvn/wrapper/maven-wrapper.jar
 
-# ===================================
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
 # IDE
-# ===================================
 .idea/
 *.iml
+*.ipr
+*.iws
 .vscode/
+
+# Runtime
+screenshots/
+logs/
 *.log
 
-# ===================================
-# BUILD
-# ===================================
-target/
-*.jar
-*.war
-
-# ===================================
 # SO
-# ===================================
 .DS_Store
 Thumbs.db
-

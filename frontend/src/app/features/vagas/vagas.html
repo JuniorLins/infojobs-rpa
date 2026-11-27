@@ -1,0 +1,125 @@
+<div class="vagas-container">
+  <header class="vagas-header">
+    <div class="header-left">
+      <button mat-icon-button (click)="voltarDashboard()" aria-label="Voltar para o painel">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      </button>
+      <h1>Vagas capturadas</h1>
+    </div>
+
+    <button mat-stroked-button (click)="recarregar()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      Atualizar
+    </button>
+  </header>
+
+  <mat-card class="filtros-card">
+    <div class="filtros-container">
+      <mat-form-field appearance="outline" class="filtro-item">
+        <mat-label>Buscar por título</mat-label>
+        <input matInput [formControl]="filtroTitulo" (keyup.enter)="aplicarFiltros()" />
+        <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filtro-item">
+        <mat-label>Status</mat-label>
+        <mat-select [formControl]="filtroStatus" (selectionChange)="aplicarFiltros()">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="PENDENTE">Pendentes</mat-option>
+          <mat-option value="CANDIDATADA">Candidatadas</mat-option>
+          <mat-option value="ERRO">Com erro</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="filtro-acoes">
+        <button mat-raised-button color="primary" (click)="aplicarFiltros()">Filtrar</button>
+        <button mat-stroked-button (click)="limparFiltros()">Limpar</button>
+      </div>
+    </div>
+  </mat-card>
+
+  @if (error(); as mensagem) {
+    <p class="error-message" role="alert">{{ mensagem }}</p>
+  }
+
+  <mat-card class="tabela-card">
+    <div class="tabela-wrapper">
+      @if (loading()) {
+        <div class="loading-shade" role="status" aria-label="Carregando vagas">
+          <mat-spinner diameter="48" />
+        </div>
+      }
+
+      <table mat-table [dataSource]="dataSource" matSort class="tabela-vagas">
+        <caption class="visually-hidden">
+          Lista de vagas capturadas pelo robô
+        </caption>
+
+        <ng-container matColumnDef="titulo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Vaga</th>
+          <td mat-cell *matCellDef="let vaga">
+            <span class="titulo">{{ vaga.titulo }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="empresa">
+          <th mat-header-cell *matHeaderCellDef>Empresa</th>
+          <td mat-cell *matCellDef="let vaga">{{ vaga.empresa }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="localizacao">
+          <th mat-header-cell *matHeaderCellDef>Localização</th>
+          <td mat-cell *matCellDef="let vaga">{{ vaga.localizacao || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="salario">
+          <th mat-header-cell *matHeaderCellDef>Salário</th>
+          <td mat-cell *matCellDef="let vaga">{{ vaga.salario || 'Não informado' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let vaga">
+            <span [class]="'badge ' + badgeClass(vaga.status)">{{ vaga.status }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dataCaptura">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Data</th>
+          <td mat-cell *matCellDef="let vaga">{{ vaga.dataCaptura | date: 'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let vaga">
+            <button
+              mat-icon-button
+              (click)="abrirVaga(vaga)"
+              [attr.aria-label]="'Abrir vaga ' + vaga.titulo"
+              [disabled]="!vaga.url"
+            >
+              <mat-icon aria-hidden="true">open_in_new</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell empty-state" [attr.colspan]="displayedColumns.length">
+            Nenhuma vaga encontrada com os filtros atuais.
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="total()"
+      [pageSize]="10"
+      [pageSizeOptions]="[10, 20, 50]"
+      showFirstLastButtons
+      aria-label="Selecionar página"
+    />
+  </mat-card>
+</div>
