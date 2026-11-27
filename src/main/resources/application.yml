@@ -1,0 +1,151 @@
+spring:
+  application:
+    name: infojobs-rpa
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/infojobs_rpa}
+    username: ${DB_USER:infojobs_user}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: infojobs-pool
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 1
+      connection-timeout: 5000
+      validation-timeout: 3000
+      keepalive-time: 60000
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        jdbc.batch_size: 25
+        order_inserts: true
+        default_batch_fetch_size: 50
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+      fail-on-empty-beans: false
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  task:
+    scheduling:
+      pool:
+        size: 2
+      thread-name-prefix: sched-
+    execution:
+      pool:
+        core-size: 2
+        max-size: 4
+        queue-capacity: 20
+      thread-name-prefix: async-
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/css,application/javascript
+  error:
+    include-message: never
+    include-stacktrace: never
+    whitelabel:
+      enabled: false
+  tomcat:
+    threads:
+      max: 50
+      min-spare: 5
+    connection-timeout: 5s
+    max-connections: 2000
+    max-http-form-post-size: 2MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: 1.0.0
+
+# =====================================================================
+# Configuração da aplicação
+# Segredos NÃO têm valor padrão: a aplicação falha no boot com mensagem
+# explícita se o ambiente não os definir (ver JwtService/AesEncryptionService).
+# =====================================================================
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration: ${JWT_EXPIRATION:PT8H}
+    issuer: ${JWT_ISSUER:infojobs-rpa}
+
+  crypto:
+    key: ${INFOJOBS_AES_KEY:}
+
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
+  robot:
+    headless: ${ROBOT_HEADLESS:true}
+    # Vazio = usa Chrome local (Selenium Manager resolve o chromedriver).
+    # Preenchido = usa Selenium Grid, ex: http://selenium:4444/wd/hub
+    remote-url: ${SELENIUM_REMOTE_URL:}
+    chrome-binary: ${CHROME_BINARY:}
+    chromedriver-path: ${CHROMEDRIVER_PATH:}
+    page-load-timeout: PT45S
+    element-timeout: PT15S
+    short-timeout: PT5S
+    max-vagas-por-execucao: ${ROBOT_MAX_VAGAS:20}
+    delay-entre-vagas: PT2S
+    screenshots-dir: ${ROBOT_SCREENSHOTS_DIR:./screenshots}
+    screenshot-on-error: ${ROBOT_SCREENSHOT_ON_ERROR:true}
+    cron: ${ROBOT_CRON:0 0 8,12,18 * * *}
+    timezone: ${ROBOT_TIMEZONE:America/Sao_Paulo}
+    auto-start-on-boot: ${ROBOT_AUTO_START:false}
+    auto-start-user-email: ${ROBOT_AUTO_START_USER_EMAIL:}
+
+  busca:
+    termos:
+      - Programador Jr
+      - Desenvolvedor Jr
+      - Analista de Sistemas Jr
+      - Dev Jr
+    localizacao: "São Paulo"
+    provincia-id: "64"
+    url-base: https://www.infojobs.com.br
+    termo-extra-por-pagina: ""
+
+  seed:
+    enabled: ${SEED_ENABLED:false}
+    admin-email: ${SEED_ADMIN_EMAIL:}
+    admin-password: ${SEED_ADMIN_PASSWORD:}
+    infojobs-email: ${SEED_INFOJOBS_EMAIL:}
+    infojobs-password: ${SEED_INFOJOBS_PASSWORD:}
+
+logging:
+  level:
+    root: INFO
+    com.rpa.infojobs: INFO
+    org.hibernate.SQL: WARN
+    org.springframework.security: WARN
+    org.openqa.selenium: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n"
